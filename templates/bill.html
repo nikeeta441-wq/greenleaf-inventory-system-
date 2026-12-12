@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Bill {{ number }}{% endblock %}{% block content %}
+<div class="receipt"><div class="card"><div class="pagehead"><div><h1>🌿 GreenLeaf Grocers</h1><p>Bill {{ number }} · {{ sale.sale_date }} {{ sale.sale_time }} · {{ sale.username }}</p></div></div>
+<table><tr><th>Item</th><th class="n">Price</th><th class="n">Qty</th><th class="n">Amount</th></tr>
+{% for i in items %}<tr><td>{{ i.name }}</td><td class="n">{{ i.price|money }}</td><td class="n">{{ i.quantity }}</td><td class="n">{{ (i.price*i.quantity)|money }}</td></tr>{% endfor %}
+<tr><td colspan="3" class="n muted">Subtotal</td><td class="n">{{ sale.subtotal|money }}</td></tr>
+<tr><td colspan="3" class="n muted">Discount ({{ '%g'|format(sale.discount_pct) }}%)</td><td class="n">−{{ (sale.subtotal - sale.total_amount)|money }}</td></tr>
+<tr class="total-row"><td colspan="3" class="n">Total</td><td class="n">{{ sale.total_amount|money }}</td></tr></table></div>
+<div class="row noprint" style="justify-content:center"><button class="btn" onclick="window.print()">Print</button>
+<a class="btn ghost" href="{{ url_for('main.bill_pdf', sale_id=sale.sale_id) }}" target="_blank">Download PDF</a>
+<a class="btn ghost" href="{{ url_for('main.bill_csv', sale_id=sale.sale_id) }}">Download CSV</a>
+<a class="btn ghost" href="{{ url_for('main.billing') }}">New bill</a></div></div>{% endblock %}

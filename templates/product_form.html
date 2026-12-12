@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block content %}<div class="pagehead"><h1>{{ 'Edit product' if pid else 'Add product' }}</h1></div>
+<form class="card formgrid" method="post" style="max-width:640px"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<div class="full"><label>Name</label><input name="name" value="{{ form.get('name','') }}" required maxlength="80"></div>
+<div><label>Category</label><input name="category" list="cats" value="{{ form.get('category','') }}" required><datalist id="cats">{% for c in cats %}<option value="{{ c }}">{% endfor %}</datalist></div>
+<div><label>Unit price (₹)</label><input name="unit_price" type="number" step="0.01" min="0" value="{{ form.get('unit_price','') }}" required></div>
+<div><label>Stock quantity</label><input name="stock_qty" type="number" min="0" value="{{ form.get('stock_qty',0) }}"></div>
+<div><label>Reorder level</label><input name="reorder_level" type="number" min="0" value="{{ form.get('reorder_level',10) }}"></div>
+<div><label>Expiry date (optional)</label><input name="expiry_date" type="date" value="{{ form.get('expiry_date') or '' }}"></div>
+<div><label>Supplier</label><select name="supplier_id"><option value="">— none —</option>{% for s in suppliers %}<option value="{{ s.supplier_id }}" {{ 'selected' if form.get('supplier_id')==s.supplier_id }}>{{ s.name }}</option>{% endfor %}</select></div>
+<div class="full row"><button class="btn">Save</button><a class="btn ghost" href="{{ url_for('main.products') }}">Cancel</a></div></form>{% endblock %}

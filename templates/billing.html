@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% block title %}New bill · GreenLeaf{% endblock %}{% block content %}
+<div class="pagehead"><div><h1>New bill</h1><p>Search a product, set the quantity, add it. Stock is reduced when you save.</p></div></div>
+<div class="grid" style="grid-template-columns:1.6fr 1fr;align-items:start">
+<div class="card"><div class="row"><div style="flex:1"><label>Product</label><input id="pick" list="plist" placeholder="Start typing a product name…" style="width:100%" autofocus></div>
+<div><label>Qty</label><input id="qty" type="number" min="1" value="1" style="width:80px"></div><button type="button" class="btn" id="add">Add</button></div>
+<datalist id="plist">{% for p in stock %}<option value="{{ p.name }}">{% endfor %}</datalist>
+<p id="msg" class="muted" style="min-height:1.4em;margin:8px 0"></p>
+<table><thead><tr><th>Item</th><th class="n">Price</th><th class="n">Qty</th><th class="n">Amount</th><th></th></tr></thead><tbody id="lines"></tbody></table>
+<p id="none" class="empty">No items yet.</p></div>
+<form class="card" method="post" id="billform"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><div id="hidden"></div>
+<div class="row" style="justify-content:space-between"><span class="muted">Subtotal</span><b id="sub">₹0.00</b></div>
+<div style="margin:12px 0"><label>Discount (%)</label><input name="discount" id="disc" type="number" min="0" max="100" step="0.5" value="0" style="width:100%"></div>
+<div class="row" style="justify-content:space-between"><span class="muted">Total</span><span class="bigtotal" id="tot">₹0.00</span></div>
+<button class="btn" style="width:100%;margin-top:14px" id="save" disabled>Save bill</button></form></div>
+<script>
+const STOCK = {{ stock|tojson }}, cart = {};
+const $ = id => document.getElementById(id), inr = n => '₹' + n.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+function msg(t, bad){ $('msg').textContent = t; $('msg').style.color = bad ? '#b8432f' : ''; }
+function add(){
+  const p = STOCK.find(s => s.name.toLowerCase() === $('pick').value.trim().toLowerCase()), q = parseInt($('qty').value, 10);
+  if(!p) return msg('Pick a product from the list.', true);
+  if(!(q >= 1)) return msg('Quantity must be at least 1.', true);
+  const have = (cart[p.id] ? cart[p.id].q : 0) + q;
+  if(have > p.stock) return msg('Only ' + p.stock + ' of ' + p.name + ' in stock.', true);
+  cart[p.id] = {p, q: have}; $('pick').value = ''; $('qty').value = 1; msg(''); draw(); $('pick').focus();
+}
+function draw(){
+  let sub = 0, rows = '', hid = '';
+  for(const id in cart){ const {p, q} = cart[id]; sub += p.price * q;
+    rows += `<tr><td>${p.name}</td><td class="n">${inr(p.price)}</td><td class="n">${q}</td><td class="n">${inr(p.price*q)}</td><td class="n"><button type="button" class="btn danger sm" onclick="del(${id})">✕</button></td></tr>`;
+    hid += `<input type="hidden" name="product_id" value="${id}"><input type="hidden" name="quantity" value="${q}">`; }
+  $('lines').innerHTML = rows; $('hidden').innerHTML = hid; $('none').style.display = rows ? 'none' : '';
+  const d = Math.min(Math.max(parseFloat($('disc').value) || 0, 0), 100);
+  $('sub').textContent = inr(sub); $('tot').textContent = inr(sub * (1 - d/100)); $('save').disabled = !rows;
+}
+function del(id){ delete cart[id]; draw(); }
+$('add').onclick = add; $('disc').oninput = draw;
+$('qty').onkeydown = $('pick').onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); add(); } };
+</script>{% endblock %}

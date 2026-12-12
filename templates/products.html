@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}Products · GreenLeaf{% endblock %}{% block content %}
+<div class="pagehead"><div><h1>Products</h1><p>{{ items|length }} item(s) shown</p></div>
+<div class="row noprint"><a class="btn ghost" href="{{ url_for('main.products_export') }}">Export CSV</a>
+<form method="post" action="{{ url_for('main.products_import') }}" enctype="multipart/form-data" class="row"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<input type="file" name="file" accept=".csv" style="max-width:190px"><button class="btn ghost">Import</button></form>
+<a class="btn" href="{{ url_for('main.product_new') }}">+ Add product</a></div></div>
+<form class="card row noprint" method="get"><div><label>Search</label><input name="q" value="{{ q }}" placeholder="name or category"></div>
+<div><label>Category</label><select name="category"><option value="">All</option>{% for c in cats %}<option {{ 'selected' if c==cat }}>{{ c }}</option>{% endfor %}</select></div>
+<div><label>Stock</label><select name="status"><option value="">All</option><option value="low" {{ 'selected' if status=='low' }}>Low stock</option><option value="out" {{ 'selected' if status=='out' }}>Out of stock</option></select></div>
+<button class="btn">Filter</button><a class="btn ghost" href="{{ url_for('main.products') }}">Clear</a></form>
+<div class="card" style="padding:6px 10px"><table><tr><th>Product</th><th>Category</th><th class="n">Price</th><th class="n">Stock</th><th>Expiry</th><th></th></tr>
+{% for p in items %}<tr><td>{{ p.name }}</td><td class="muted">{{ p.category }}</td><td class="n">{{ p.unit_price|money }}</td>
+<td class="n">{{ p.stock_qty }} {% if p.stock_qty==0 %}<span class="badge out">out</span>{% elif p.stock_qty<=p.reorder_level %}<span class="badge low">low</span>{% endif %}</td>
+<td>{% if p.expiry_date %}{{ p.expiry_date }} {% if p.expiry_date < today %}<span class="badge exp">expired</span>{% elif p.expiry_date <= soon %}<span class="badge low">soon</span>{% endif %}{% else %}<span class="muted">—</span>{% endif %}</td>
+<td class="n noprint"><a class="btn ghost sm" href="{{ url_for('main.product_edit', pid=p.product_id) }}">Edit</a>
+<form method="post" action="{{ url_for('main.product_delete', pid=p.product_id) }}" style="display:inline" onsubmit="return confirm('Delete {{ p.name|e }}?')"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn danger sm">Delete</button></form></td></tr>
+{% else %}<tr><td colspan="6" class="empty">No products match. Try clearing the filters.</td></tr>{% endfor %}</table></div>{% endblock %}

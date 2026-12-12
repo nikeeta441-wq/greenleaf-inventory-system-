@@ -1,0 +1,34 @@
+GreenLeaf Grocers: Test Report
+Run on: 2026-12-12   Command: python -m pytest -v
+Tests use a temporary database per test (tmp_path); the real greenleaf.db is never touched.
+
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python
+collecting ... collected 24 items
+
+tests/test_app.py::test_login_works_and_wrong_password_is_rejected PASSED [  4%]
+tests/test_app.py::test_passwords_are_stored_hashed PASSED               [  8%]
+tests/test_app.py::test_cashier_cannot_open_admin_pages PASSED           [ 12%]
+tests/test_app.py::test_anonymous_user_is_sent_to_login PASSED           [ 16%]
+tests/test_app.py::test_bill_total_discount_and_stock_deduction PASSED   [ 20%]
+tests/test_app.py::test_cannot_sell_more_than_stock_and_nothing_is_saved PASSED [ 25%]
+tests/test_app.py::test_bad_quantities_are_rejected[-1] PASSED           [ 29%]
+tests/test_app.py::test_bad_quantities_are_rejected[0] PASSED            [ 33%]
+tests/test_app.py::test_bad_quantities_are_rejected[abc] PASSED          [ 37%]
+tests/test_app.py::test_bad_quantities_are_rejected[1.5] PASSED          [ 41%]
+tests/test_app.py::test_bad_discount_rejected[-5] PASSED                 [ 45%]
+tests/test_app.py::test_bad_discount_rejected[101] PASSED                [ 50%]
+tests/test_app.py::test_bad_discount_rejected[lots] PASSED               [ 54%]
+tests/test_app.py::test_empty_bill_and_expired_product_rejected PASSED   [ 58%]
+tests/test_app.py::test_same_product_on_two_lines_is_merged PASSED       [ 62%]
+tests/test_app.py::test_billing_through_the_web_form PASSED              [ 66%]
+tests/test_app.py::test_product_validation_messages PASSED               [ 70%]
+tests/test_app.py::test_add_edit_search_delete_product PASSED            [ 75%]
+tests/test_app.py::test_product_with_sales_history_cannot_be_deleted PASSED [ 79%]
+tests/test_app.py::test_csv_import_skips_bad_rows_but_keeps_good_ones PASSED [ 83%]
+tests/test_app.py::test_alert_reports PASSED                             [ 87%]
+tests/test_app.py::test_sales_analysis_with_pandas PASSED                [ 91%]
+tests/test_app.py::test_slow_moving_products PASSED                      [ 95%]
+tests/test_app.py::test_report_pages_survive_bad_dates PASSED            [100%]
+
+============================== 24 passed in 5.17s ==============================

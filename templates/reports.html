@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block title %}Reports · GreenLeaf{% endblock %}{% block content %}
+{% set q = {'start': start, 'end': end, 'metric': metric} %}
+<div class="pagehead"><div><h1>Reports</h1><p>{{ start }} to {{ end }}</p></div>
+<div class="toggle noprint"><a class="{{ 'on' if metric=='revenue' }}" href="{{ url_for('main.reports_page', start=start, end=end, metric='revenue') }}">Revenue</a><a class="{{ 'on' if metric=='quantity' }}" href="{{ url_for('main.reports_page', start=start, end=end, metric='quantity') }}">Quantity</a></div></div>
+<form class="card row noprint" method="get"><input type="hidden" name="metric" value="{{ metric }}"><div><label>From</label><input type="date" name="start" value="{{ start }}"></div>
+<div><label>To</label><input type="date" name="end" value="{{ end }}"></div><button class="btn">Apply</button>
+<a class="btn ghost" href="{{ url_for('main.reports_page') }}">Last 30 days</a></form>
+<div class="grid g4" style="margin-bottom:18px">
+<div class="kpi"><small>Total revenue</small><b>{{ k.total_revenue|money }}</b></div>
+<div class="kpi"><small>Average bill ({{ k.bills }} bills)</small><b>{{ k.avg_bill|money }}</b></div>
+<div class="kpi"><small>Stock turnover</small><b>{{ k.stock_turnover }}×</b></div>
+<div class="kpi {{ 'warn' if k.low_stock_count }}"><small>Low-stock items</small><b>{{ k.low_stock_count }}</b></div></div>
+<div class="grid g2"><div class="card"><img class="chart" src="{{ url_for('main.report_chart', kind='daily', **q) }}" alt="Daily chart"></div>
+<div class="card"><img class="chart" src="{{ url_for('main.report_chart', kind='monthly', **q) }}" alt="Monthly chart"></div>
+<div class="card"><img class="chart" src="{{ url_for('main.report_chart', kind='top', **q) }}" alt="Top products"></div>
+<div class="card"><img class="chart" src="{{ url_for('main.report_chart', kind='category', **q) }}" alt="Category share"><p class="muted" style="margin:8px 0 0">Top category: <b>{{ k.top_category }}</b> ({{ k.top_category_share }}% of revenue)</p></div></div>
+
+{% macro tbl(title, df, cols, name, empty) %}<div class="card"><div class="pagehead" style="margin-bottom:6px"><h2>{{ title }}</h2>
+<a class="btn ghost sm noprint" href="{{ url_for('main.report_export', name=name, start=start, end=end) }}">Export CSV</a></div>
+{% if df.empty %}<p class="empty">{{ empty }}</p>{% else %}<table><tr>{% for c in cols %}<th class="{{ 'n' if c[2] }}">{{ c[1] }}</th>{% endfor %}</tr>
+{% for r in df.to_dict('records') %}<tr>{% for c in cols %}<td class="{{ 'n' if c[2] }}">{{ r[c[0]] }}</td>{% endfor %}</tr>{% endfor %}</table>{% endif %}</div>{% endmacro %}
+
+{{ tbl('Daily sales (latest 14 days in range)', daily, [('period','Date',0),('bills','Bills',1),('units','Units',1),('revenue','Revenue ₹',1)], 'daily', 'No sales in this range.') }}
+{{ tbl('Monthly sales', monthly, [('period','Month',0),('bills','Bills',1),('units','Units',1),('revenue','Revenue ₹',1)], 'monthly', 'No sales in this range.') }}
+{{ tbl('Top products', top, [('name','Product',0),('category','Category',0),('units','Units',1),('revenue','Revenue ₹',1)], 'top', 'No sales in this range.') }}
+{{ tbl('Low stock: reorder these', low, [('name','Product',0),('stock_qty','In stock',1),('reorder_level','Reorder level',1),('supplier','Supplier',0),('supplier_phone','Phone',0)], 'low_stock', 'Nothing is below its reorder level.') }}
+{{ tbl('Expiry: within 15 days', exp, [('name','Product',0),('stock_qty','In stock',1),('expiry_date','Expires',0),('days_left','Days left',1)], 'expiry', 'No products expiring soon.') }}
+{{ tbl('Slow-moving: 2 or fewer units sold in 30 days', slow, [('name','Product',0),('category','Category',0),('stock_qty','In stock',1),('sold_recent','Sold (30d)',1),('stock_value','Stock value ₹',1)], 'slow_moving', 'Every product is moving.') }}
+{% endblock %}

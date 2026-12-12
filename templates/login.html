@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Sign in · GreenLeaf{% endblock %}
+{% block content %}<div class="loginbox"><h1>🌿 GreenLeaf Grocers</h1>
+<form class="card" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<div style="margin-bottom:12px"><label>Username</label><input name="username" required autofocus style="width:100%"></div>
+<div style="margin-bottom:16px"><label>Password</label><input name="password" type="password" required style="width:100%"></div>
+<button class="btn" style="width:100%">Sign in</button></form>
+<p class="hint">Demo logins after seeding: admin / admin123 &nbsp;·&nbsp; ravi / cashier123</p></div>{% endblock %}
